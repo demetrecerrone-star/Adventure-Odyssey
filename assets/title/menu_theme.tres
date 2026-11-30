@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=8 format=3]
+[gd_resource type="Theme" load_steps=11 format=3]
 
 [ext_resource type="FontFile" path="res://assets/title/menu_letters.fnt" id="1_menu_letters"]
 
@@ -70,13 +70,42 @@ content_margin_left = 32.0
 content_margin_top = 32.0
 content_margin_right = 32.0
 content_margin_bottom = 32.0
-bg_color = Color(0.075, 0.078, 0.15, 1)
+bg_color = Color(0.065, 0.068, 0.136, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 4
-border_color = Color(0.71, 0.47, 0.28, 1)
+border_color = Color(0.81, 0.55, 0.32, 1)
+shadow_color = Color(0.027, 0.018, 0.05, 0.75)
+shadow_size = 6
+shadow_offset = Vector2(0, 7)
 anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="Style_detail_card"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.12, 0.12, 0.218, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.29, 0.234, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="Style_sound_on"]
+bg_color = Color(0.09, 0.21, 0.2, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.43, 0.68, 0.53, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxLine" id="Style_dialog_divider"]
+color = Color(0.59, 0.39, 0.243, 1)
+thickness = 2
 
 [resource]
 default_font_size = 24
@@ -91,9 +120,27 @@ Button/styles/focus = SubResource("Style_focus")
 Button/styles/hover = SubResource("Style_hover")
 Button/styles/normal = SubResource("Style_normal")
 Button/styles/pressed = SubResource("Style_pressed")
+CreditName/base_type = &"Label"
+CreditName/colors/font_color = Color(1, 0.83, 0.57, 1)
+CreditName/font_sizes/font_size = 30
+CreditRole/base_type = &"Label"
+CreditRole/colors/font_color = Color(0.81, 0.78, 0.85, 1)
+CreditRole/font_sizes/font_size = 22
+DetailCard/base_type = &"PanelContainer"
+DetailCard/styles/panel = SubResource("Style_detail_card")
 DialogTitle/base_type = &"Label"
-DialogTitle/font_sizes/font_size = 32
+DialogTitle/colors/font_color = Color(1, 1, 1, 1)
+DialogTitle/font_sizes/font_size = 48
 DialogTitle/fonts/font = ExtResource("1_menu_letters")
+HSeparator/constants/separation = 2
+HSeparator/styles/separator = SubResource("Style_dialog_divider")
 PanelContainer/styles/panel = SubResource("Style_dialog")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/styles/normal = SubResource("Style_primary")
+SettingLabel/base_type = &"Label"
+SettingLabel/colors/font_color = Color(1, 1, 1, 1)
+SettingLabel/font_sizes/font_size = 32
+SettingLabel/fonts/font = ExtResource("1_menu_letters")
+SoundButton/base_type = &"Button"
+SoundButton/styles/hover_pressed = SubResource("Style_sound_on")
+SoundButton/styles/pressed = SubResource("Style_sound_on")

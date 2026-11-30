@@ -12,9 +12,9 @@ var _return_focus: Button
 
 func _ready() -> void:
 	_settings.load(SETTINGS_PATH)
-	var muted := bool(_settings.get_value("audio", "muted", false))
-	AudioServer.set_bus_mute(0, muted)
-	%Mute.set_pressed_no_signal(muted)
+	var enabled := not bool(_settings.get_value("audio", "muted", false))
+	%Sound.set_pressed_no_signal(enabled)
+	_apply_sound(enabled)
 	%Start.grab_focus()
 
 
@@ -36,18 +36,20 @@ func _on_continue_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
-	_open_dialog(%Settings, %Mute)
+	_open_dialog(%Settings, %AudioCard)
+	%Sound.grab_focus()
 
 
 func _on_credits_pressed() -> void:
-	_open_dialog(%Credits, %CreditLine)
+	_open_dialog(%Credits, %CreditList)
 
 
 func _open_dialog(source: Button, content: Control) -> void:
 	_return_focus = source
 	%DialogTitle.text = source.text
-	for section in [%OpeningNotice, %Mute, %CreditLine]:
+	for section in [%OpeningNotice, %AudioCard, %CreditList]:
 		section.visible = section == content
+	%Wordmark.hide()
 	%Menu.hide()
 	%Dialog.show()
 	%Back.grab_focus()
@@ -55,13 +57,20 @@ func _open_dialog(source: Button, content: Control) -> void:
 
 func _close_dialog() -> void:
 	%Dialog.hide()
+	%Wordmark.show()
 	%Menu.show()
 	_return_focus.grab_focus()
 
 
-func _on_mute_toggled(muted: bool) -> void:
-	AudioServer.set_bus_mute(0, muted)
-	_settings.set_value("audio", "muted", muted)
+func _apply_sound(enabled: bool) -> void:
+	AudioServer.set_bus_mute(0, not enabled)
+	%Sound.text = "ON" if enabled else "OFF"
+	%Sound.tooltip_text = "Turn game sound off" if enabled else "Turn game sound on"
+
+
+func _on_sound_toggled(enabled: bool) -> void:
+	_apply_sound(enabled)
+	_settings.set_value("audio", "muted", not enabled)
 	if _settings.save(SETTINGS_PATH) != OK:
 		push_warning("Adventure Odyssey could not save the audio setting.")
 
