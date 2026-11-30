@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://bby2107wnw0mp"
+path="res://.godot/imported/menu_letters.fnt-1b09a5e71ccca778298a830b218724a6.fontdata"
+
+[deps]
+
+source_file="res://assets/title/menu_letters.fnt"
+dest_files=["res://.godot/imported/menu_letters.fnt-1b09a5e71ccca778298a830b218724a6.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2
