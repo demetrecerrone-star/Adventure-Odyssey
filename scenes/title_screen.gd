@@ -1,12 +1,10 @@
 extends Control
 
-signal continue_requested
-
+const Roster := preload("res://characters/roster.gd")
 const SETTINGS_PATH := "user://odyssey_rebuild_settings.cfg"
 
-@export var opening_scene: PackedScene
-
 var _settings := ConfigFile.new()
+var _roster := Roster.new()
 var _return_focus: Button
 
 
@@ -15,28 +13,92 @@ func _ready() -> void:
 	var enabled := not bool(_settings.get_value("audio", "muted", false))
 	%Sound.set_pressed_no_signal(enabled)
 	_apply_sound(enabled)
-	%Start.grab_focus()
-
-
-func set_continue_available(available: bool) -> void:
-	%Continue.visible = available
+	%Continue.visible = not _roster.last_used().is_empty()
+	if %Continue.visible:
+		%Continue.grab_focus()
+	else:
+		%Start.grab_focus()
 
 
 func _on_start_pressed() -> void:
-	if opening_scene == null:
-		_open_dialog(%Start, %OpeningNotice)
+	%Wordmark.hide()
+	%Menu.hide()
+	%Creator.show()
+	%Creator.begin()
+
+
+func _on_creator_cancelled() -> void:
+	%Creator.hide()
+	%Wordmark.show()
+	%Menu.show()
+	%Start.grab_focus()
+
+
+func _on_character_created(profile: Dictionary) -> void:
+	if _roster.create_character(profile) != OK:
+		%Creator.show_error("Could not save the character.")
 		return
 
-	if get_tree().change_scene_to_packed(opening_scene) != OK:
-		_open_dialog(%Start, %OpeningNotice)
+	_on_creator_cancelled()
+	%Continue.show()
+	_open_roster(%Characters)
 
 
 func _on_continue_pressed() -> void:
-	continue_requested.emit()
+	_open_roster(%Continue)
 
 
 func _on_characters_pressed() -> void:
-	_open_dialog(%Characters, %CharacterList)
+	_open_roster(%Characters)
+
+
+func _open_roster(source: Button) -> void:
+	var profiles := _roster.profiles()
+	var selected := _roster.last_used()
+	%EmptyRoster.visible = profiles.is_empty()
+	%RosterLayout.visible = not profiles.is_empty()
+	%RosterScroll.visible = source == %Characters
+	%RosterError.hide()
+	for child in %RosterChoices.get_children():
+		%RosterChoices.remove_child(child)
+		child.queue_free()
+
+	if not profiles.is_empty():
+		_display_profile(profiles[selected])
+		if source == %Characters:
+			for key: String in profiles:
+				_add_profile_button(key, profiles[key], key == selected)
+	_open_dialog(source, %CharacterList)
+
+
+func _add_profile_button(key: String, profile: Dictionary, selected: bool) -> void:
+	var button := Button.new()
+	button.text = profile["name"]
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.custom_minimum_size = Vector2(0, 56)
+	button.add_theme_font_override("font", ThemeDB.fallback_font)
+	button.add_theme_font_size_override("font_size", 22)
+	button.set_meta("profile_id", key)
+	if selected:
+		button.theme_type_variation = &"PrimaryButton"
+	button.pressed.connect(_select_profile.bind(key))
+	%RosterChoices.add_child(button)
+
+
+func _select_profile(key: String) -> void:
+	if _roster.select_character(key) != OK:
+		%RosterError.show()
+		return
+
+	%RosterError.hide()
+	for button in %RosterChoices.get_children():
+		button.theme_type_variation = &"PrimaryButton" if button.get_meta("profile_id") == key else &""
+	_display_profile(_roster.profiles()[key])
+
+
+func _display_profile(profile: Dictionary) -> void:
+	%SavedName.text = profile["name"]
+	%SavedPreview.display(profile)
 
 
 func _on_settings_pressed() -> void:
@@ -51,7 +113,7 @@ func _on_credits_pressed() -> void:
 func _open_dialog(source: Button, content: Control) -> void:
 	_return_focus = source
 	%DialogTitle.text = source.text
-	for section in [%OpeningNotice, %CharacterList, %AudioCard, %CreditList]:
+	for section in [%CharacterList, %AudioCard, %CreditList]:
 		section.visible = section == content
 	%Wordmark.hide()
 	%Menu.hide()
@@ -80,15 +142,23 @@ func _on_sound_toggled(enabled: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if %Dialog.visible and event.is_action_pressed("ui_cancel"):
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if %Creator.visible:
+		%Creator.back_requested()
+	elif %Dialog.visible:
 		_close_dialog()
-		get_viewport().set_input_as_handled()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST or not is_node_ready():
 		return
-	if %Dialog.visible:
+	if %Creator.visible:
+		%Creator.back_requested()
+	elif %Dialog.visible:
 		_close_dialog()
 	else:
 		get_tree().quit()

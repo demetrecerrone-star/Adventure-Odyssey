@@ -1,0 +1,209 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/character_creator.gd" id="1_creator"]
+[ext_resource type="Script" path="res://characters/preview.gd" id="2_preview"]
+
+[node name="CharacterCreator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_creator")
+
+[node name="BackdropShade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.031, 0.027, 0.075, 0.68)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(1090, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Heading" type="Label" parent="Center/Panel/Layout"]
+layout_mode = 2
+theme_type_variation = &"DialogTitle"
+text = "CREATE CHARACTER"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="Center/Panel/Layout"]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="PortraitPanel" type="PanelContainer" parent="Center/Panel/Layout/Columns"]
+custom_minimum_size = Vector2(342, 0)
+layout_mode = 2
+theme_type_variation = &"DetailCard"
+
+[node name="PortraitLayout" type="VBoxContainer" parent="Center/Panel/Layout/Columns/PortraitPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="Control" parent="Center/Panel/Layout/Columns/PortraitPanel/PortraitLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 352)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_preview")
+
+[node name="Facing" type="Button" parent="Center/Panel/Layout/Columns/PortraitPanel/PortraitLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 49)
+layout_mode = 2
+text = "Face left"
+
+[node name="Options" type="VBoxContainer" parent="Center/Panel/Layout/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 13
+
+[node name="NameRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="Center/Panel/Layout/Columns/Options/NameRow"]
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+text = "Name"
+
+[node name="CharacterName" type="LineEdit" parent="Center/Panel/Layout/Columns/Options/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Character name"
+
+[node name="BodyRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BodyLabel" type="Label" parent="Center/Panel/Layout/Columns/Options/BodyRow"]
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+text = "Body"
+
+[node name="Body" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/BodyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HairRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HairLabel" type="Label" parent="Center/Panel/Layout/Columns/Options/HairRow"]
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+text = "Hairstyle"
+
+[node name="HairStyle" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/HairRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OutfitRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OutfitLabel" type="Label" parent="Center/Panel/Layout/Columns/Options/OutfitRow"]
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+text = "Outfit"
+
+[node name="Outfit" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/OutfitRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Colors" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Skin" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Colors/Skin"]
+layout_mode = 2
+text = "Skin color"
+
+[node name="SkinColor" type="ColorPickerButton" parent="Center/Panel/Layout/Columns/Options/Colors/Skin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+tooltip_text = "Choose skin color"
+
+[node name="Eyes" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Colors/Eyes"]
+layout_mode = 2
+text = "Eye color"
+
+[node name="EyeColor" type="ColorPickerButton" parent="Center/Panel/Layout/Columns/Options/Colors/Eyes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+tooltip_text = "Choose eye color"
+
+[node name="Hair" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Colors/Hair"]
+layout_mode = 2
+text = "Hair color"
+
+[node name="HairColor" type="ColorPickerButton" parent="Center/Panel/Layout/Columns/Options/Colors/Hair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+tooltip_text = "Choose hair color"
+
+[node name="Actions" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Cancel" type="Button" parent="Center/Panel/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(154, 60)
+layout_mode = 2
+text = "BACK"
+
+[node name="SaveError" type="Label" parent="Center/Panel/Layout/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.67, 0.61, 1)
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="CreateCharacter" type="Button" parent="Center/Panel/Layout/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 60)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+disabled = true
+text = "CREATE"

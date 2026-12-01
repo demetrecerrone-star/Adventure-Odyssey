@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/title/fantasy-valley.png" id="1_backdrop"]
 [ext_resource type="Texture2D" path="res://assets/title/adventure-odyssey.png" id="2_wordmark"]
 [ext_resource type="Script" path="res://scenes/title_screen.gd" id="3_controller"]
 [ext_resource type="Theme" path="res://assets/title/menu_theme.tres" id="4_theme"]
+[ext_resource type="PackedScene" path="res://scenes/character_creator.tscn" id="5_creator"]
+[ext_resource type="Script" path="res://characters/preview.gd" id="6_preview"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -67,7 +69,7 @@ custom_minimum_size = Vector2(332, 72)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
-text = "START"
+text = "NEW GAME"
 
 [node name="Continue" type="Button" parent="Menu/Buttons"]
 unique_name_in_owner = true
@@ -136,22 +138,63 @@ horizontal_alignment = 1
 [node name="Divider" type="HSeparator" parent="Dialog/Center/Panel/Content"]
 layout_mode = 2
 
-[node name="OpeningNotice" type="Label" parent="Dialog/Center/Panel/Content"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "The opening scene is in development."
-horizontal_alignment = 1
-
 [node name="CharacterList" type="PanelContainer" parent="Dialog/Center/Panel/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_type_variation = &"DetailCard"
 
-[node name="EmptyRoster" type="Label" parent="Dialog/Center/Panel/Content/CharacterList"]
+[node name="RosterBody" type="VBoxContainer" parent="Dialog/Center/Panel/Content/CharacterList"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="EmptyRoster" type="Label" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "No saved characters yet."
+horizontal_alignment = 1
+
+[node name="RosterLayout" type="HBoxContainer" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RosterScroll" type="ScrollContainer" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody/RosterLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="RosterChoices" type="VBoxContainer" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody/RosterLayout/RosterScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SelectedProfile" type="VBoxContainer" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody/RosterLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SavedPreview" type="Control" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody/RosterLayout/SelectedProfile"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(192, 266)
+layout_mode = 2
+script = ExtResource("6_preview")
+
+[node name="SavedName" type="Label" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody/RosterLayout/SelectedProfile"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CreditName"
+text_overrun_behavior = 3
+horizontal_alignment = 1
+
+[node name="RosterError" type="Label" parent="Dialog/Center/Panel/Content/CharacterList/RosterBody"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Could not switch characters."
 horizontal_alignment = 1
 
 [node name="AudioCard" type="PanelContainer" parent="Dialog/Center/Panel/Content"]
@@ -232,6 +275,11 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
 text = "BACK"
 
+[node name="Creator" parent="." instance=ExtResource("5_creator")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
 [connection signal="pressed" from="Menu/Buttons/Start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Menu/Buttons/Continue" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="Menu/Buttons/Characters" to="." method="_on_characters_pressed"]
@@ -239,3 +287,5 @@ text = "BACK"
 [connection signal="pressed" from="Menu/Buttons/Credits" to="." method="_on_credits_pressed"]
 [connection signal="toggled" from="Dialog/Center/Panel/Content/AudioCard/Row/Sound" to="." method="_on_sound_toggled"]
 [connection signal="pressed" from="Dialog/Center/Panel/Content/Back" to="." method="_close_dialog"]
+[connection signal="cancelled" from="Creator" to="." method="_on_creator_cancelled"]
+[connection signal="character_created" from="Creator" to="." method="_on_character_created"]
