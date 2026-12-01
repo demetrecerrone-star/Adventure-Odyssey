@@ -41,7 +41,7 @@ func _on_character_created(profile: Dictionary) -> void:
 
 	_on_creator_cancelled()
 	%Continue.show()
-	_open_roster(%Characters)
+	_open_roster(%Continue)
 
 
 func _on_continue_pressed() -> void:

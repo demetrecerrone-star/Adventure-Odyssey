@@ -32,13 +32,17 @@ func _ready() -> void:
 	_hair.item_selected.connect(_update_look.bind("hair"))
 	_outfit.item_selected.connect(_update_look.bind("outfit"))
 
+	var wheel_panel := get_theme_stylebox("panel", "DetailCard")
 	for index in _wheels.size():
 		var wheel := _wheels[index]
 		wheel.edit_alpha = false
+		wheel.edit_intensity = false
 		var picker := wheel.get_picker()
 		picker.picker_shape = ColorPicker.SHAPE_HSV_WHEEL
+		picker.color_modes_visible = false
 		picker.sampler_visible = false
 		picker.presets_visible = false
+		wheel.get_popup().add_theme_stylebox_override("panel", wheel_panel)
 		wheel.color_changed.connect(_update_look.bind(COLOR_KEYS[index]))
 
 	_name_field.max_length = Appearance.NAME_LIMIT
