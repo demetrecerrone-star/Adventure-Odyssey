@@ -35,6 +35,10 @@ func _on_continue_pressed() -> void:
 	continue_requested.emit()
 
 
+func _on_characters_pressed() -> void:
+	_open_dialog(%Characters, %CharacterList)
+
+
 func _on_settings_pressed() -> void:
 	_open_dialog(%Settings, %AudioCard)
 	%Sound.grab_focus()
@@ -47,7 +51,7 @@ func _on_credits_pressed() -> void:
 func _open_dialog(source: Button, content: Control) -> void:
 	_return_focus = source
 	%DialogTitle.text = source.text
-	for section in [%OpeningNotice, %AudioCard, %CreditList]:
+	for section in [%OpeningNotice, %CharacterList, %AudioCard, %CreditList]:
 		section.visible = section == content
 	%Wordmark.hide()
 	%Menu.hide()

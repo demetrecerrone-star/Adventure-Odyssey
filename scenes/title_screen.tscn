@@ -51,9 +51,9 @@ stretch_mode = 5
 unique_name_in_owner = true
 texture_filter = 1
 layout_mode = 1
-anchor_top = 0.455
+anchor_top = 0.39
 anchor_right = 1.0
-anchor_bottom = 0.94
+anchor_bottom = 0.97
 mouse_filter = 2
 
 [node name="Buttons" type="VBoxContainer" parent="Menu"]
@@ -76,6 +76,13 @@ custom_minimum_size = Vector2(332, 72)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "CONTINUE"
+
+[node name="Characters" type="Button" parent="Menu/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(332, 72)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "CHARACTERS"
 
 [node name="Settings" type="Button" parent="Menu/Buttons"]
 unique_name_in_owner = true
@@ -134,6 +141,17 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "The opening scene is in development."
+horizontal_alignment = 1
+
+[node name="CharacterList" type="PanelContainer" parent="Dialog/Center/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"DetailCard"
+
+[node name="EmptyRoster" type="Label" parent="Dialog/Center/Panel/Content/CharacterList"]
+layout_mode = 2
+text = "No saved characters yet."
 horizontal_alignment = 1
 
 [node name="AudioCard" type="PanelContainer" parent="Dialog/Center/Panel/Content"]
@@ -216,6 +234,7 @@ text = "BACK"
 
 [connection signal="pressed" from="Menu/Buttons/Start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="Menu/Buttons/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Menu/Buttons/Characters" to="." method="_on_characters_pressed"]
 [connection signal="pressed" from="Menu/Buttons/Settings" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="Menu/Buttons/Credits" to="." method="_on_credits_pressed"]
 [connection signal="toggled" from="Dialog/Center/Panel/Content/AudioCard/Row/Sound" to="." method="_on_sound_toggled"]
