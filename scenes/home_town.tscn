@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/home_town.gd" id="1_home"]
 [ext_resource type="Texture2D" path="res://assets/home/home-town.webp" id="2_town"]
 [ext_resource type="Script" path="res://characters/preview.gd" id="3_avatar"]
 [ext_resource type="Theme" path="res://assets/title/menu_theme.tres" id="4_theme"]
+[ext_resource type="PackedScene" path="res://scenes/town_resident.tscn" id="5_resident"]
+[ext_resource type="PackedScene" path="res://scenes/town_dialog.tscn" id="6_dialog"]
 
 [node name="HomeTown" type="Node2D"]
 texture_filter = 1
@@ -19,6 +21,69 @@ centered = false
 unique_name_in_owner = true
 limit_left = 0
 limit_top = 0
+
+[node name="Residents" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Mira" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(410, 758)
+display_name = "Mira"
+role = "Town guide"
+greeting = "Welcome, traveler. First time on this road? I'll show you how to get around and where to find supplies."
+look = {"body": 1, "hair": 10, "outfit": 4, "hair_color": Color(0.72, 0.34, 0.20, 1), "skin_color": Color(0.91, 0.66, 0.49, 1)}
+teaches_controls = true
+
+[node name="Bram" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(645, 758)
+display_name = "Bram"
+role = "Innkeeper"
+greeting = "Come in out of the dusk. I've got fresh bread for the road, still warm from the oven."
+look = {"hair": 2, "outfit": 3, "hair_color": Color(0.55, 0.54, 0.59, 1), "skin_color": Color(0.49, 0.30, 0.22, 1)}
+shop_title = "Inn supplies"
+stock = Array[String](["trail_bread"])
+
+[node name="Nia" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(1340, 760)
+display_name = "Nia"
+role = "General goods merchant"
+greeting = "I've got potions, rations, and lantern oil. A little of each goes a long way on the road."
+look = {"body": 1, "hair": 7, "outfit": 3, "hair_color": Color(0.21, 0.17, 0.19, 1), "skin_color": Color(0.58, 0.34, 0.25, 1)}
+shop_title = "General goods"
+stock = Array[String](["healing_potion", "mana_potion", "travel_rations", "lantern_oil"])
+
+[node name="Iris" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(1605, 758)
+display_name = "Iris"
+role = "Jeweler"
+greeting = "Take a look at my rings, charms, and amulets. I set each stone myself."
+look = {"body": 1, "hair": 17, "outfit": 9, "hair_color": Color(0.63, 0.53, 0.29, 1), "skin_color": Color(0.87, 0.65, 0.46, 1)}
+shop_title = "Accessories"
+stock = Array[String](["copper_charm", "silver_ring", "amber_amulet"])
+
+[node name="Rowan" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(1960, 759)
+display_name = "Rowan"
+role = "Weaponsmith"
+greeting = "Mind the sparks. I forge blades here, from practice swords to steel."
+look = {"hair": 19, "outfit": 5, "hair_color": Color(0.31, 0.22, 0.20, 1), "skin_color": Color(0.76, 0.51, 0.37, 1), "face_mark": 3}
+shop_title = "Weapons"
+stock = Array[String](["training_sword", "iron_sword", "steel_sword"])
+
+[node name="Tamsin" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(2220, 758)
+display_name = "Tamsin"
+role = "Armorer"
+greeting = "I fit armor and shields for travelers. A padded vest is a good first layer."
+look = {"hair": 14, "outfit": 7, "hair_color": Color(0.32, 0.28, 0.35, 1), "skin_color": Color(0.64, 0.43, 0.32, 1)}
+shop_title = "Armor"
+stock = Array[String](["padded_vest", "wooden_shield", "iron_mail", "steel_plate"])
+
+[node name="Sela" parent="Residents" instance=ExtResource("5_resident")]
+position = Vector2(2610, 759)
+display_name = "Sela"
+role = "Bridge warden"
+greeting = "Evening, traveler. From the bridge here you can see the castle lights above the valley. The market is back to the left."
+look = {"body": 1, "hair": 14, "outfit": 2, "hair_color": Color(0.44, 0.29, 0.20, 1), "skin_color": Color(0.84, 0.60, 0.44, 1)}
 
 [node name="Hero" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -96,3 +161,39 @@ grow_horizontal = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "MENU"
+
+[node name="Bag" type="Button" parent="Controls/HUD"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -328.0
+offset_top = 24.0
+offset_right = -190.0
+offset_bottom = 82.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "BAG"
+
+[node name="Talk" type="Button" parent="Controls/HUD"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -100.0
+offset_right = -26.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 28
+
+[node name="TownDialog" parent="Controls/HUD" instance=ExtResource("6_dialog")]
+unique_name_in_owner = true

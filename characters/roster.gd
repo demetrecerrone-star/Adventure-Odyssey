@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Appearance := preload("res://characters/appearance.gd")
+const STARTING_LEVEL := 1
 const SAVE_FILE := "user://odyssey_characters.cfg"
 const PENDING_FILE := "user://odyssey_characters.cfg.tmp"
 
@@ -52,6 +53,7 @@ func create_character(profile: Dictionary) -> Error:
 	if key.is_empty() or next.has(key):
 		return ERR_CANT_CREATE
 	next[key] = profile.duplicate(true)
+	next[key]["level"] = STARTING_LEVEL
 	return _save(next, key)
 
 
@@ -61,6 +63,17 @@ func select_character(key: String) -> Error:
 	if key == _last_used:
 		return OK
 	return _save(_entries, key)
+
+
+func save_town_inventory(key: String, gold: int, items: Dictionary) -> Error:
+	if not Appearance.is_valid(_entries.get(key)):
+		return ERR_DOES_NOT_EXIST
+	if gold < 0:
+		return ERR_INVALID_DATA
+
+	var next := _entries.duplicate(true)
+	next[key]["town_inventory"] = {"gold": gold, "items": items.duplicate()}
+	return _save(next, _last_used)
 
 
 func _save(entries: Dictionary, last: String) -> Error:
