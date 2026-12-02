@@ -6,9 +6,16 @@ const MonthlyPrizes := preload("res://characters/monthly_prizes.gd")
 const Resident := preload("res://scenes/town_resident.gd")
 const TownDialog := preload("res://scenes/town_dialog.gd")
 const WheelDialog := preload("res://scenes/wheel_dialog.gd")
+const MovementStick := preload("res://scenes/movement_stick.gd")
 const TITLE_SCREEN := "res://scenes/title_screen.tscn"
 const WALK_SPEED := 315.0
 const RUN_SPEED := 480.0
+const GRAVITY := 1680.0
+const JUMP_VELOCITY := -660.0
+const FALL_SPEED_LIMIT := 900.0
+const VERTICAL_THRESHOLD := 0.66
+const DROP_HOLD_TIME := 0.24
+const DROP_THROUGH_GROUP := &"drop_through_platform"
 const EDGE_MARGIN := 48.0
 const CAMERA_RISE := 194.0
 const TALK_DISTANCE := 146.0
@@ -24,7 +31,8 @@ const SWORD_GRIPS := [
 
 enum Gait { IDLE, WALK, RUN }
 
-@onready var _hero: Node2D = %Hero
+@onready var _hero: CharacterBody2D = %Hero
+@onready var _stick: MovementStick = %MovementStick
 @onready var _camera: Camera2D = %TownCamera
 @onready var _avatar_rig: Node2D = %AvatarRig
 @onready var _rest_height: float = _avatar_rig.position.y
@@ -42,8 +50,12 @@ var _items: Dictionary = {}
 var _equipment: Dictionary = {}
 var _nearby_resident: Resident
 var _town_size := Vector2.ZERO
-var _left_held := false
-var _right_held := false
+var _jump_held := false
+var _drop_hold := 0.0
+var _drop_requested := false
+var _held_platform: PhysicsBody2D
+var _passing_platform: PhysicsBody2D
+var _platform_clear_y := 0.0
 var _moving_left := false
 var _stride := 0.0
 var _hero_gait := Gait.IDLE
@@ -78,10 +90,6 @@ func _ready() -> void:
 	_camera.make_current()
 	_camera.force_update_scroll()
 
-	%WalkLeft.button_down.connect(func() -> void: _left_held = true)
-	%WalkLeft.button_up.connect(func() -> void: _left_held = false)
-	%WalkRight.button_down.connect(func() -> void: _right_held = true)
-	%WalkRight.button_up.connect(func() -> void: _right_held = false)
 	%Talk.add_theme_font_override("font", ThemeDB.fallback_font)
 	%Wheel.add_theme_font_override("font", ThemeDB.fallback_font)
 	%Talk.pressed.connect(_talk)
@@ -101,17 +109,25 @@ func _physics_process(delta: float) -> void:
 	if _overlay_open():
 		return
 
-	var keyboard := Input.get_axis("ui_left", "ui_right")
-	var direction := clampf(keyboard + float(_right_held) - float(_left_held), -1.0, 1.0)
+	var movement := _stick.direction
+	if movement.is_zero_approx():
+		movement = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var running: bool = %Run.button_pressed or Input.is_physical_key_pressed(KEY_SHIFT)
 	var speed := RUN_SPEED if running else WALK_SPEED
-	var before := _hero.position.x
-	_hero.position.x = clampf(before + direction * speed * delta, EDGE_MARGIN, _town_size.x - EDGE_MARGIN)
+	var before := _hero.position
+	_hero.velocity.x = movement.x * speed
+	_hero.velocity.y = minf(_hero.velocity.y + GRAVITY * delta, FALL_SPEED_LIMIT)
+	_update_jump_and_drop(movement.y, delta)
+	_hero.move_and_slide()
+	_hero.position.x = clampf(_hero.position.x, EDGE_MARGIN, _town_size.x - EDGE_MARGIN)
+	_finish_platform_drop()
 	_camera.position.x = _hero.position.x
 
-	var distance := absf(_hero.position.x - before)
+	var grounded := _hero.is_on_floor()
+	%FootShadow.visible = grounded
+	var distance := absf(_hero.position.x - before.x)
 	var gait := Gait.IDLE
-	if distance > 0.0:
+	if distance > 0.0 and grounded:
 		gait = Gait.RUN if running else Gait.WALK
 		_stride += distance * 0.09
 		if not _equipment.has("prismatic_armor"):
@@ -119,14 +135,59 @@ func _physics_process(delta: float) -> void:
 	else:
 		_avatar_rig.position.y = _rest_height
 
-	if not is_zero_approx(direction) and _moving_left != (direction < 0.0):
-		_moving_left = direction < 0.0
+	if not is_zero_approx(movement.x) and _moving_left != (movement.x < 0.0):
+		_moving_left = movement.x < 0.0
 		%Appearance.set_mirrored(_moving_left)
-	if distance > 0.0:
-		_find_nearby_resident()
+	_find_nearby_resident()
 	_animate_hero(gait, delta)
 	if _fox.visible:
 		_follow_hero(gait, delta)
+
+
+func _update_jump_and_drop(vertical: float, delta: float) -> void:
+	var up := vertical <= -VERTICAL_THRESHOLD
+	if up and not _jump_held and _hero.is_on_floor():
+		_hero.velocity.y = JUMP_VELOCITY
+	_jump_held = up
+
+	if vertical < VERTICAL_THRESHOLD:
+		_drop_requested = false
+		_drop_hold = 0.0
+		_held_platform = null
+		return
+	if _drop_requested:
+		return
+
+	var platform := _supporting_drop_platform()
+	if platform != _held_platform:
+		_held_platform = platform
+		_drop_hold = 0.0
+	if platform == null:
+		return
+	_drop_hold += delta
+	if _drop_hold >= DROP_HOLD_TIME:
+		_drop_requested = true
+		_passing_platform = platform
+		_platform_clear_y = _hero.position.y + 56.0
+		_hero.add_collision_exception_with(platform)
+		_hero.velocity.y = 220.0
+
+
+func _supporting_drop_platform() -> PhysicsBody2D:
+	if not _hero.is_on_floor():
+		return null
+	for index in _hero.get_slide_collision_count():
+		var collision := _hero.get_slide_collision(index)
+		var body := collision.get_collider() as PhysicsBody2D
+		if body != null and collision.get_normal().y < -0.7 and body.is_in_group(DROP_THROUGH_GROUP):
+			return body
+	return null
+
+
+func _finish_platform_drop() -> void:
+	if is_instance_valid(_passing_platform) and (_hero.position.y >= _platform_clear_y or _hero.is_on_floor()):
+		_hero.remove_collision_exception_with(_passing_platform)
+		_passing_platform = null
 
 
 func _animate_hero(gait: Gait, delta: float) -> void:
@@ -174,11 +235,14 @@ func _gait_frame(gait: Gait, seconds: float) -> int:
 func _find_nearby_resident() -> void:
 	var best: Resident
 	var closest := TALK_DISTANCE
-	for resident: Resident in %Residents.get_children():
-		var distance := absf(resident.position.x - _hero.position.x)
-		if distance < closest:
-			closest = distance
-			best = resident
+	if _hero.is_on_floor():
+		for resident: Resident in %Residents.get_children():
+			var distance := resident.position.distance_to(_hero.position)
+			if distance < closest and absf(resident.position.y - _hero.position.y) < 32.0:
+				closest = distance
+				best = resident
+	if best == _nearby_resident:
+		return
 	_nearby_resident = best
 	%Talk.visible = best != null
 	if best != null:
@@ -205,12 +269,9 @@ func _overlay_open() -> bool:
 
 
 func _dialog_visibility_changed() -> void:
-	_left_held = false
-	_right_held = false
 	_avatar_rig.position.y = _rest_height
 	var overlay := _overlay_open()
-	%WalkLeft.disabled = overlay
-	%WalkRight.disabled = overlay
+	_stick.enabled = not overlay
 	%Run.disabled = overlay
 	%Menu.disabled = overlay
 	%Bag.disabled = overlay
@@ -307,8 +368,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
-			_left_held = false
-			_right_held = false
+			if is_node_ready():
+				_stick.reset()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if is_node_ready():
 				_go_back()

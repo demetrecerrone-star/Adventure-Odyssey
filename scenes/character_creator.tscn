@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/character_creator.gd" id="1_creator"]
 [ext_resource type="Script" path="res://characters/preview.gd" id="2_preview"]
+[ext_resource type="PackedScene" path="res://scenes/choice_stepper.tscn" id="3_stepper"]
 
 [node name="CharacterCreator" type="Control"]
 layout_mode = 3
@@ -101,11 +102,10 @@ custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 text = "Body"
 
-[node name="Body" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/BodyRow"]
+[node name="Body" parent="Center/Panel/Layout/Columns/Options/BodyRow" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-size_flags_horizontal = 3
+field_name = "body type"
 
 [node name="HairRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
 layout_mode = 2
@@ -116,11 +116,10 @@ custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 text = "Hairstyle"
 
-[node name="HairStyle" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/HairRow"]
+[node name="HairStyle" parent="Center/Panel/Layout/Columns/Options/HairRow" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-size_flags_horizontal = 3
+field_name = "hairstyle"
 
 [node name="OutfitRow" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
 layout_mode = 2
@@ -131,11 +130,10 @@ custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 text = "Outfit"
 
-[node name="Outfit" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/OutfitRow"]
+[node name="Outfit" parent="Center/Panel/Layout/Columns/Options/OutfitRow" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-size_flags_horizontal = 3
+field_name = "outfit"
 
 [node name="Face" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
 layout_mode = 2
@@ -149,10 +147,10 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Eye shape"
 
-[node name="EyeShape" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Eyes"]
+[node name="EyeShape" parent="Center/Panel/Layout/Columns/Options/Face/Eyes" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+field_name = "eye shape"
 
 [node name="Brows" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Face"]
 layout_mode = 2
@@ -162,10 +160,10 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Brows"
 
-[node name="BrowStyle" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Brows"]
+[node name="BrowStyle" parent="Center/Panel/Layout/Columns/Options/Face/Brows" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+field_name = "brow style"
 
 [node name="Marks" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Face"]
 layout_mode = 2
@@ -175,10 +173,10 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Face mark"
 
-[node name="FaceMark" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Marks"]
+[node name="FaceMark" parent="Center/Panel/Layout/Columns/Options/Face/Marks" instance=ExtResource("3_stepper")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+field_name = "face mark"
 
 [node name="Colors" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
 layout_mode = 2

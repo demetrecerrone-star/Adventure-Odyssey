@@ -7,7 +7,7 @@ const TownItems := preload("res://characters/town_items.gd")
 const Resident := preload("res://scenes/town_resident.gd")
 const MAX_LIST_HEIGHT := 338.0
 const TUTORIAL := [
-	["Walk the street", "Hold Left or Right to walk along the road. Tap Run to speed up or slow down."],
+	["Move and jump", "Tilt the stick to walk. Push up to jump, or hold down on a platform you can drop through. Tap Run to change speed."],
 	["Meet the townsfolk", "Walk close to someone and tap Talk when their name appears. Check the market for supplies and the smithy for gear."],
 	["Check your bag", "Tap Bag to see your gold and what you're carrying. Anything you buy stays with this character when you leave."],
 ]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/home_town.gd" id="1_home"]
 [ext_resource type="Texture2D" path="res://assets/home/home-town.webp" id="2_town"]
@@ -9,6 +9,12 @@
 [ext_resource type="PackedScene" path="res://scenes/wheel_dialog.tscn" id="7_wheel"]
 [ext_resource type="Texture2D" path="res://assets/characters/prismatic-sword.png" id="8_sword"]
 [ext_resource type="Texture2D" path="res://assets/characters/wisp-fox.png" id="9_fox"]
+[ext_resource type="Script" path="res://scenes/movement_stick.gd" id="10_stick"]
+
+[sub_resource type="WorldBoundaryShape2D" id="TownFloor"]
+
+[sub_resource type="RectangleShape2D" id="HeroCollision"]
+size = Vector2(36, 48)
 
 [node name="HomeTown" type="Node2D"]
 texture_filter = 1
@@ -24,6 +30,12 @@ centered = false
 unique_name_in_owner = true
 limit_left = 0
 limit_top = 0
+
+[node name="Street" type="StaticBody2D" parent="."]
+position = Vector2(0, 760)
+
+[node name="Collision" type="CollisionShape2D" parent="Street"]
+shape = SubResource("TownFloor")
 
 [node name="Residents" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -97,11 +109,16 @@ texture = ExtResource("9_fox")
 offset = Vector2(0, -13)
 hframes = 9
 
-[node name="Hero" type="Node2D" parent="."]
+[node name="Hero" type="CharacterBody2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(280, 760)
 
+[node name="Collision" type="CollisionShape2D" parent="Hero"]
+position = Vector2(0, -24)
+shape = SubResource("HeroCollision")
+
 [node name="FootShadow" type="Polygon2D" parent="Hero"]
+unique_name_in_owner = true
 color = Color(0.06, 0.07, 0.11, 0.44)
 polygon = PackedVector2Array(-37, 1, -30, -3, -12, -6, 13, -6, 32, -3, 37, 1, 28, 5, -26, 5)
 
@@ -136,40 +153,29 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("4_theme")
 
-[node name="Movement" type="HBoxContainer" parent="Controls/HUD"]
+[node name="MovementStick" type="Control" parent="Controls/HUD"]
+unique_name_in_owner = true
 layout_mode = 1
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 26.0
-offset_top = -100.0
-offset_right = 470.0
+offset_top = -194.0
+offset_right = 196.0
 offset_bottom = -24.0
 grow_vertical = 0
-theme_override_constants/separation = 12
-mouse_filter = 2
+script = ExtResource("10_stick")
 
-[node name="WalkLeft" type="Button" parent="Controls/HUD/Movement"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(106, 76)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-keep_pressed_outside = true
-text = "LEFT"
-
-[node name="WalkRight" type="Button" parent="Controls/HUD/Movement"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(106, 76)
-layout_mode = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-keep_pressed_outside = true
-text = "RIGHT"
-
-[node name="Run" type="Button" parent="Controls/HUD/Movement"]
+[node name="Run" type="Button" parent="Controls/HUD"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 76)
-layout_mode = 2
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 214.0
+offset_top = -100.0
+offset_right = 334.0
+offset_bottom = -24.0
+grow_vertical = 0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 toggle_mode = true

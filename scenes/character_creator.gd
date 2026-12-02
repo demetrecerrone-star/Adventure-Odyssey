@@ -4,17 +4,17 @@ signal cancelled
 signal character_created(profile: Dictionary)
 
 const Appearance := preload("res://characters/appearance.gd")
+const ChoiceStepper := preload("res://scenes/choice_stepper.gd")
 const COLOR_KEYS := ["skin_color", "eye_color", "right_eye_color", "hair_color"]
 const SKIN_PRESETS := {"Pale": "f7d0b5", "Fair": "eab38f", "Olive": "b99365", "Tan": "cb8a5e", "Brown": "995e40", "Deep": "623e34"}
 const EYE_PRESETS := {"Brown": "796049", "Hazel": "9e804a", "Green": "76bd65", "Blue": "62a0d5", "Gray": "a1a9b7", "Amber": "d39b49"}
 const HAIR_PRESETS := {"Black": "302a35", "Brown": "815039", "Blond": "dcad64", "Auburn": "aa5639", "Gray": "8c8996", "White": "e6ddd0"}
 const COLOR_PRESETS := [SKIN_PRESETS, EYE_PRESETS, EYE_PRESETS, HAIR_PRESETS]
 
-@onready var _body: OptionButton = %Body
-@onready var _hair: OptionButton = %HairStyle
-@onready var _outfit: OptionButton = %Outfit
+@onready var _body: ChoiceStepper = %Body
+@onready var _hair: ChoiceStepper = %HairStyle
+@onready var _outfit: ChoiceStepper = %Outfit
 @onready var _name_field: LineEdit = %CharacterName
-@onready var _options: Array[OptionButton] = [_body, _hair, _outfit, %EyeShape, %BrowStyle, %FaceMark]
 @onready var _wheels: Array[ColorPickerButton] = [%SkinColor, %EyeColor, %RightEyeColor, %HairColor]
 
 var _draft: Dictionary
@@ -23,28 +23,12 @@ var _draft: Dictionary
 func _ready() -> void:
 	%Mirror.add_theme_font_override("font", ThemeDB.fallback_font)
 	%Mirror.add_theme_font_size_override("font_size", 22)
-	for option in _options:
-		option.add_theme_font_override("font", ThemeDB.fallback_font)
-		option.add_theme_font_size_override("font_size", 22)
-		var popup: PopupMenu = option.get_popup()
-		popup.add_theme_font_override("font", ThemeDB.fallback_font)
-		popup.add_theme_constant_override("v_separation", 12)
-		popup.max_size = Vector2i(0, 480)
-
-	for label in Appearance.BODIES:
-		_body.add_item(label)
-	_body.item_selected.connect(_change_body)
-	_hair.item_selected.connect(_update_look.bind("hair"))
-	_outfit.item_selected.connect(_update_look.bind("outfit"))
-	for label in Appearance.EYE_STYLES:
-		%EyeShape.add_item(label)
-	for label in Appearance.BROW_STYLES:
-		%BrowStyle.add_item(label)
-	for label in Appearance.FACE_MARKS:
-		%FaceMark.add_item(label)
-	%EyeShape.item_selected.connect(_update_look.bind("eye_style"))
-	%BrowStyle.item_selected.connect(_update_look.bind("brow_style"))
-	%FaceMark.item_selected.connect(_update_look.bind("face_mark"))
+	_body.selection_changed.connect(_change_body)
+	_hair.selection_changed.connect(_update_look.bind("hair"))
+	_outfit.selection_changed.connect(_update_look.bind("outfit"))
+	%EyeShape.selection_changed.connect(_update_look.bind("eye_style"))
+	%BrowStyle.selection_changed.connect(_update_look.bind("brow_style"))
+	%FaceMark.selection_changed.connect(_update_look.bind("face_mark"))
 
 	var wheel_panel := get_theme_stylebox("panel", "DetailCard")
 	for index in _wheels.size():
@@ -97,27 +81,23 @@ func begin() -> void:
 	_name_field.clear()
 	_name_changed("")
 	%SaveError.text = ""
-	_body.select(_draft["body"])
-	%EyeShape.select(_draft["eye_style"])
-	%BrowStyle.select(_draft["brow_style"])
-	%FaceMark.select(_draft["face_mark"])
+	_body.set_choices(Appearance.BODIES, _draft["body"])
+	%EyeShape.set_choices(Appearance.EYE_STYLES, _draft["eye_style"])
+	%BrowStyle.set_choices(Appearance.BROW_STYLES, _draft["brow_style"])
+	%FaceMark.set_choices(Appearance.FACE_MARKS, _draft["face_mark"])
 	_fill_styles()
 	for index in _wheels.size():
 		_wheels[index].color = _draft[COLOR_KEYS[index]]
 	%Mirror.set_pressed_no_signal(false)
 	%Preview.set_mirrored(false)
 	%Preview.display(_draft)
-	_body.grab_focus()
+	_body.focus_next()
 
 
 func back_requested() -> void:
 	for wheel in _wheels:
 		if wheel.get_popup().visible:
 			wheel.get_popup().hide()
-			return
-	for option in _options:
-		if option.get_popup().visible:
-			option.get_popup().hide()
 			return
 	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) and DisplayServer.virtual_keyboard_get_height() > 0:
 		DisplayServer.virtual_keyboard_hide()
@@ -138,15 +118,9 @@ func _change_body(body: int) -> void:
 
 
 func _fill_styles() -> void:
-	_hair.clear()
-	_outfit.clear()
 	var body: int = _draft["body"]
-	for label in Appearance.HAIR[body]:
-		_hair.add_item(label)
-	for label in Appearance.OUTFITS[body]:
-		_outfit.add_item(label)
-	_hair.select(_draft["hair"])
-	_outfit.select(_draft["outfit"])
+	_hair.set_choices(Appearance.HAIR[body], _draft["hair"])
+	_outfit.set_choices(Appearance.OUTFITS[body], _draft["outfit"])
 
 
 func _update_look(value: Variant, key: String) -> void:
