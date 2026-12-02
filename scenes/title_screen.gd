@@ -1,6 +1,7 @@
 extends Control
 
 const Roster := preload("res://characters/roster.gd")
+const HOME_TOWN := preload("res://scenes/home_town.tscn")
 const SETTINGS_PATH := "user://odyssey_rebuild_settings.cfg"
 
 var _settings := ConfigFile.new()
@@ -40,25 +41,19 @@ func _on_character_created(profile: Dictionary) -> void:
 		%Creator.show_error("Could not save the character.")
 		return
 
-	_on_creator_cancelled()
-	%Continue.show()
-	_open_roster(%Continue)
+	get_tree().change_scene_to_packed(HOME_TOWN)
 
 
 func _on_continue_pressed() -> void:
-	_open_roster(%Continue)
+	if not _roster.last_used().is_empty():
+		get_tree().change_scene_to_packed(HOME_TOWN)
 
 
 func _on_characters_pressed() -> void:
-	_open_roster(%Characters)
-
-
-func _open_roster(source: Button) -> void:
 	var profiles := _roster.profiles()
 	var selected := _roster.last_used()
 	%EmptyRoster.visible = profiles.is_empty()
 	%RosterLayout.visible = not profiles.is_empty()
-	%RosterScroll.visible = source == %Characters
 	%RosterError.hide()
 	for child in %RosterChoices.get_children():
 		%RosterChoices.remove_child(child)
@@ -66,10 +61,9 @@ func _open_roster(source: Button) -> void:
 
 	if not profiles.is_empty():
 		_display_profile(profiles[selected])
-		if source == %Characters:
-			for key: String in profiles:
-				_add_profile_button(key, profiles[key], key == selected)
-	_open_dialog(source, %CharacterList)
+		for key: String in profiles:
+			_add_profile_button(key, profiles[key], key == selected)
+	_open_dialog(%Characters, %CharacterList)
 
 
 func _add_profile_button(key: String, profile: Dictionary, selected: bool) -> void:
