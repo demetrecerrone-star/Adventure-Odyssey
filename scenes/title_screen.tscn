@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/title/fantasy-valley.png" id="1_backdrop"]
 [ext_resource type="Texture2D" path="res://assets/title/adventure-odyssey.png" id="2_wordmark"]
@@ -6,6 +6,7 @@
 [ext_resource type="Theme" path="res://assets/title/menu_theme.tres" id="4_theme"]
 [ext_resource type="PackedScene" path="res://scenes/character_creator.tscn" id="5_creator"]
 [ext_resource type="Script" path="res://characters/preview.gd" id="6_preview"]
+[ext_resource type="AudioStream" path="res://assets/audio/the-bards-tale.ogg" id="7_title_music"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -16,6 +17,11 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("4_theme")
 script = ExtResource("3_controller")
+
+[node name="TitleMusic" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("7_title_music")
+volume_db = -10.0
 
 [node name="Backdrop" type="TextureRect" parent="."]
 texture_filter = 1

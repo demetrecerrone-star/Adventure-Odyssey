@@ -13,6 +13,7 @@ func _ready() -> void:
 	var enabled := not bool(_settings.get_value("audio", "muted", false))
 	%Sound.set_pressed_no_signal(enabled)
 	_apply_sound(enabled)
+	%TitleMusic.play()
 	%Continue.visible = not _roster.last_used().is_empty()
 	if %Continue.visible:
 		%Continue.grab_focus()

@@ -1,0 +1,7 @@
+Medieval: The Bard's Tale by RandomMind
+Source: https://opengameart.org/content/medieval-the-bards-tale
+Original asset: Loop_The_Bards_Tale.wav
+License: CC0 1.0 Universal
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+
+The game uses the original loop encoded as Ogg Vorbis.
