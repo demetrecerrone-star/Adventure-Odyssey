@@ -63,11 +63,12 @@ layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("2_preview")
 
-[node name="Facing" type="Button" parent="Center/Panel/Layout/Columns/PortraitPanel/PortraitLayout"]
+[node name="Mirror" type="Button" parent="Center/Panel/Layout/Columns/PortraitPanel/PortraitLayout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 49)
 layout_mode = 2
-text = "Face left"
+toggle_mode = true
+text = "Mirror preview"
 
 [node name="Options" type="VBoxContainer" parent="Center/Panel/Layout/Columns"]
 layout_mode = 2
@@ -136,6 +137,49 @@ custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Face" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Eyes" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Face"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Face/Eyes"]
+layout_mode = 2
+text = "Eye shape"
+
+[node name="EyeShape" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Eyes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+
+[node name="Brows" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Face"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Face/Brows"]
+layout_mode = 2
+text = "Brows"
+
+[node name="BrowStyle" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Brows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+
+[node name="Marks" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Face"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Face/Marks"]
+layout_mode = 2
+text = "Face mark"
+
+[node name="FaceMark" type="OptionButton" parent="Center/Panel/Layout/Columns/Options/Face/Marks"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+
 [node name="Colors" type="HBoxContainer" parent="Center/Panel/Layout/Columns/Options"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -160,13 +204,27 @@ size_flags_horizontal = 3
 
 [node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Colors/Eyes"]
 layout_mode = 2
-text = "Eye color"
+text = "Left iris"
 
 [node name="EyeColor" type="ColorPickerButton" parent="Center/Panel/Layout/Columns/Options/Colors/Eyes"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-tooltip_text = "Choose eye color"
+tooltip_text = "Choose left iris color"
+
+[node name="OtherEye" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Colors"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Center/Panel/Layout/Columns/Options/Colors/OtherEye"]
+layout_mode = 2
+text = "Right iris"
+
+[node name="RightEyeColor" type="ColorPickerButton" parent="Center/Panel/Layout/Columns/Options/Colors/OtherEye"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+tooltip_text = "Choose right iris color"
 
 [node name="Hair" type="VBoxContainer" parent="Center/Panel/Layout/Columns/Options/Colors"]
 layout_mode = 2

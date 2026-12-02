@@ -26,6 +26,9 @@ const OUTFITS := [
 	],
 ]
 const DEFAULT_HAIR := [7, 6]
+const EYE_STYLES := ["Almond", "Round", "Hooded", "Narrow", "Wide", "None"]
+const BROW_STYLES := ["Soft", "Straight", "Arched", "Sharp", "None"]
+const FACE_MARKS := ["None", "Brow scar", "Nose scar", "Cheek scar", "Jaw scar", "Freckles", "Beauty mark"]
 const NAME_LIMIT := 24
 
 
@@ -36,7 +39,11 @@ static func defaults() -> Dictionary:
 		"outfit": 0,
 		"skin_color": Color("#cb8a5e"),
 		"eye_color": Color("#76bd65"),
+		"right_eye_color": Color("#76bd65"),
 		"hair_color": Color("#9d6348"),
+		"eye_style": 0,
+		"brow_style": 0,
+		"face_mark": 0,
 	}
 
 
@@ -55,7 +62,11 @@ static func is_valid(profile: Variant) -> bool:
 		and _is_index(profile.get("outfit"), OUTFITS[body].size())
 		and profile.get("skin_color") is Color
 		and profile.get("eye_color") is Color
+		and profile.get("right_eye_color", profile["eye_color"]) is Color
 		and profile.get("hair_color") is Color
+		and _is_index(profile.get("eye_style", 0), EYE_STYLES.size())
+		and _is_index(profile.get("brow_style", 0), BROW_STYLES.size())
+		and _is_index(profile.get("face_mark", 0), FACE_MARKS.size())
 	)
 
 

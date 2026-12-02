@@ -4,23 +4,28 @@ signal cancelled
 signal character_created(profile: Dictionary)
 
 const Appearance := preload("res://characters/appearance.gd")
-const COLOR_KEYS := ["skin_color", "eye_color", "hair_color"]
+const COLOR_KEYS := ["skin_color", "eye_color", "right_eye_color", "hair_color"]
+const SKIN_PRESETS := {"Pale": "f7d0b5", "Fair": "eab38f", "Olive": "b99365", "Tan": "cb8a5e", "Brown": "995e40", "Deep": "623e34"}
+const EYE_PRESETS := {"Brown": "796049", "Hazel": "9e804a", "Green": "76bd65", "Blue": "62a0d5", "Gray": "a1a9b7", "Amber": "d39b49"}
+const HAIR_PRESETS := {"Black": "302a35", "Brown": "815039", "Blond": "dcad64", "Auburn": "aa5639", "Gray": "8c8996", "White": "e6ddd0"}
+const COLOR_PRESETS := [SKIN_PRESETS, EYE_PRESETS, EYE_PRESETS, HAIR_PRESETS]
 
 @onready var _body: OptionButton = %Body
 @onready var _hair: OptionButton = %HairStyle
 @onready var _outfit: OptionButton = %Outfit
 @onready var _name_field: LineEdit = %CharacterName
-@onready var _wheels: Array[ColorPickerButton] = [%SkinColor, %EyeColor, %HairColor]
+@onready var _options: Array[OptionButton] = [_body, _hair, _outfit, %EyeShape, %BrowStyle, %FaceMark]
+@onready var _wheels: Array[ColorPickerButton] = [%SkinColor, %EyeColor, %RightEyeColor, %HairColor]
 
 var _draft: Dictionary
-var _left := false
 
 
 func _ready() -> void:
-	for button in [_body, _hair, _outfit, %Facing]:
-		button.add_theme_font_override("font", ThemeDB.fallback_font)
-		button.add_theme_font_size_override("font_size", 22)
-	for option in [_body, _hair, _outfit]:
+	%Mirror.add_theme_font_override("font", ThemeDB.fallback_font)
+	%Mirror.add_theme_font_size_override("font_size", 22)
+	for option in _options:
+		option.add_theme_font_override("font", ThemeDB.fallback_font)
+		option.add_theme_font_size_override("font_size", 22)
 		var popup: PopupMenu = option.get_popup()
 		popup.add_theme_font_override("font", ThemeDB.fallback_font)
 		popup.add_theme_constant_override("v_separation", 12)
@@ -31,6 +36,15 @@ func _ready() -> void:
 	_body.item_selected.connect(_change_body)
 	_hair.item_selected.connect(_update_look.bind("hair"))
 	_outfit.item_selected.connect(_update_look.bind("outfit"))
+	for label in Appearance.EYE_STYLES:
+		%EyeShape.add_item(label)
+	for label in Appearance.BROW_STYLES:
+		%BrowStyle.add_item(label)
+	for label in Appearance.FACE_MARKS:
+		%FaceMark.add_item(label)
+	%EyeShape.item_selected.connect(_update_look.bind("eye_style"))
+	%BrowStyle.item_selected.connect(_update_look.bind("brow_style"))
+	%FaceMark.item_selected.connect(_update_look.bind("face_mark"))
 
 	var wheel_panel := get_theme_stylebox("panel", "DetailCard")
 	for index in _wheels.size():
@@ -44,12 +58,38 @@ func _ready() -> void:
 		picker.presets_visible = false
 		wheel.get_popup().add_theme_stylebox_override("panel", wheel_panel)
 		wheel.color_changed.connect(_update_look.bind(COLOR_KEYS[index]))
+		_add_color_presets(wheel, COLOR_KEYS[index], COLOR_PRESETS[index])
 
 	_name_field.max_length = Appearance.NAME_LIMIT
 	_name_field.text_changed.connect(_name_changed)
-	%Facing.pressed.connect(_flip_preview)
+	%Mirror.toggled.connect(%Preview.set_mirrored)
 	%Cancel.pressed.connect(func() -> void: cancelled.emit())
 	%CreateCharacter.pressed.connect(_create)
+
+
+func _add_color_presets(wheel: ColorPickerButton, key: String, colors: Dictionary) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	wheel.get_picker().add_child(grid)
+
+	for label: String in colors:
+		var color := Color.html(colors[label])
+		var swatch := Image.create_empty(24, 24, false, Image.FORMAT_RGBA8)
+		swatch.fill(color)
+		var button := Button.new()
+		button.text = label
+		button.icon = ImageTexture.create_from_image(swatch)
+		button.add_theme_font_override("font", ThemeDB.fallback_font)
+		button.add_theme_font_size_override("font_size", 22)
+		button.custom_minimum_size.y = 44
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_select_color_preset.bind(wheel, key, color))
+		grid.add_child(button)
+
+
+func _select_color_preset(wheel: ColorPickerButton, key: String, color: Color) -> void:
+	wheel.color = color
+	_update_look(color, key)
 
 
 func begin() -> void:
@@ -58,12 +98,14 @@ func begin() -> void:
 	_name_changed("")
 	%SaveError.text = ""
 	_body.select(_draft["body"])
+	%EyeShape.select(_draft["eye_style"])
+	%BrowStyle.select(_draft["brow_style"])
+	%FaceMark.select(_draft["face_mark"])
 	_fill_styles()
 	for index in _wheels.size():
 		_wheels[index].color = _draft[COLOR_KEYS[index]]
-	_left = false
-	%Preview.face_left(false)
-	%Facing.text = "Face left"
+	%Mirror.set_pressed_no_signal(false)
+	%Preview.set_mirrored(false)
 	%Preview.display(_draft)
 	_body.grab_focus()
 
@@ -73,7 +115,7 @@ func back_requested() -> void:
 		if wheel.get_popup().visible:
 			wheel.get_popup().hide()
 			return
-	for option in [_body, _hair, _outfit]:
+	for option in _options:
 		if option.get_popup().visible:
 			option.get_popup().hide()
 			return
@@ -110,12 +152,6 @@ func _fill_styles() -> void:
 func _update_look(value: Variant, key: String) -> void:
 	_draft[key] = value
 	%Preview.display(_draft)
-
-
-func _flip_preview() -> void:
-	_left = not _left
-	%Preview.face_left(_left)
-	%Facing.text = "Face right" if _left else "Face left"
 
 
 func _name_changed(value: String) -> void:
