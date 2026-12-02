@@ -1,12 +1,13 @@
 extends Control
 
 signal purchase_requested(item: String)
+signal equipment_requested(item: String)
 
 const TownItems := preload("res://characters/town_items.gd")
 const Resident := preload("res://scenes/town_resident.gd")
 const MAX_LIST_HEIGHT := 338.0
 const TUTORIAL := [
-	["Walk the street", "Hold Left or Right to walk along the road. The camera follows you, and you can turn around at any time."],
+	["Walk the street", "Hold Left or Right to walk along the road. Tap Run to speed up or slow down."],
 	["Meet the townsfolk", "Walk close to someone and tap Talk when their name appears. Check the market for supplies and the smithy for gear."],
 	["Check your bag", "Tap Bag to see your gold and what you're carrying. Anything you buy stays with this character when you leave."],
 ]
@@ -19,6 +20,7 @@ var _level := 1
 var _gold := 0
 var _tutorial_page := 0
 var _buy_buttons: Dictionary = {}
+var _equipment_buttons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -40,7 +42,7 @@ func open_conversation(resident: Resident, level: int, gold: int) -> void:
 	_present(Page.CONVERSATION, resident.display_name, resident.role, resident.greeting, action)
 
 
-func open_bag(level: int, gold: int, items: Dictionary) -> void:
+func open_bag(level: int, gold: int, items: Dictionary, equipped: Dictionary) -> void:
 	_resident = null
 	_level = level
 	_gold = gold
@@ -48,10 +50,18 @@ func open_bag(level: int, gold: int, items: Dictionary) -> void:
 	_present(Page.BAG, "Bag", _balance(), description)
 	for item: String in items:
 		var offer: Dictionary = TownItems.CATALOG.get(item, {})
-		var row := _add_row(offer.get("name", item.capitalize()))
-		var quantity := Label.new()
-		quantity.text = "×%d" % items[item]
-		row.add_child(quantity)
+		var detail := TownItems.scaling_detail(item, _level) if offer.has("stat") else ""
+		var row := _add_row(offer.get("name", item.capitalize()), detail)
+		if item in TownItems.EQUIPMENT:
+			var button := _item_button(_equipment_label(item, equipped.has(item)))
+			button.name = item
+			button.pressed.connect(func() -> void: equipment_requested.emit(item))
+			row.add_child(button)
+			_equipment_buttons[item] = button
+		else:
+			var quantity := Label.new()
+			quantity.text = "×%d" % items[item]
+			row.add_child(quantity)
 	_fit_list()
 
 
@@ -59,8 +69,24 @@ func is_shopping() -> bool:
 	return visible and _page == Page.SHOP
 
 
+func is_bag_open() -> bool:
+	return visible and _page == Page.BAG
+
+
+func update_equipment(item: String, equipped: bool) -> void:
+	_equipment_buttons[item].text = _equipment_label(item, equipped)
+	%Status.hide()
+
+
+func _equipment_label(item: String, equipped: bool) -> String:
+	if item == "wisp_fox":
+		return "Dismiss" if equipped else "Summon"
+	return "Unequip" if equipped else "Equip"
+
+
 func show_status(message: String) -> void:
 	%Status.text = message
+	%Status.show()
 
 
 func update_shop(gold: int) -> void:
@@ -101,17 +127,22 @@ func _show_shop() -> void:
 		var offer: Dictionary = TownItems.CATALOG[item]
 		var requirement := "Requires level %d" % offer["level"] if offer.has("level") else ""
 		var row := _add_row(offer["name"], requirement)
-		var buy := Button.new()
+		var buy := _item_button("Buy · %d gold" % offer["price"])
 		buy.name = item
-		buy.text = "Buy · %d gold" % offer["price"]
-		buy.custom_minimum_size = Vector2(176, 52)
-		buy.add_theme_font_override("font", ThemeDB.fallback_font)
-		buy.add_theme_font_size_override("font_size", 22)
 		buy.pressed.connect(func() -> void: purchase_requested.emit(item))
 		row.add_child(buy)
 		_buy_buttons[item] = buy
 	_fit_list()
 	update_shop(_gold)
+
+
+func _item_button(caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(176, 52)
+	button.add_theme_font_override("font", ThemeDB.fallback_font)
+	button.add_theme_font_size_override("font_size", 22)
+	return button
 
 
 func _balance() -> String:
@@ -121,6 +152,7 @@ func _balance() -> String:
 func _present(page: Page, title: String, subtitle: String, body: String, action: String = "") -> void:
 	_page = page
 	_buy_buttons.clear()
+	_equipment_buttons.clear()
 	for child in %Rows.get_children():
 		%Rows.remove_child(child)
 		child.queue_free()

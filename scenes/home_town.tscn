@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/home_town.gd" id="1_home"]
 [ext_resource type="Texture2D" path="res://assets/home/home-town.webp" id="2_town"]
@@ -6,6 +6,9 @@
 [ext_resource type="Theme" path="res://assets/title/menu_theme.tres" id="4_theme"]
 [ext_resource type="PackedScene" path="res://scenes/town_resident.tscn" id="5_resident"]
 [ext_resource type="PackedScene" path="res://scenes/town_dialog.tscn" id="6_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/wheel_dialog.tscn" id="7_wheel"]
+[ext_resource type="Texture2D" path="res://assets/characters/prismatic-sword.png" id="8_sword"]
+[ext_resource type="Texture2D" path="res://assets/characters/wisp-fox.png" id="9_fox"]
 
 [node name="HomeTown" type="Node2D"]
 texture_filter = 1
@@ -85,6 +88,15 @@ role = "Bridge warden"
 greeting = "Evening, traveler. From the bridge here you can see the castle lights above the valley. The market is back to the left."
 look = {"body": 1, "hair": 14, "outfit": 2, "hair_color": Color(0.44, 0.29, 0.20, 1), "skin_color": Color(0.84, 0.60, 0.44, 1)}
 
+[node name="WispFox" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+visible = false
+position = Vector2(197, 760)
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("9_fox")
+offset = Vector2(0, -13)
+hframes = 9
+
 [node name="Hero" type="Node2D" parent="."]
 unique_name_in_owner = true
 position = Vector2(280, 760)
@@ -106,6 +118,12 @@ offset_bottom = 88.0
 mouse_filter = 2
 script = ExtResource("3_avatar")
 
+[node name="PrismaticSword" type="Sprite2D" parent="Hero/AvatarRig"]
+unique_name_in_owner = true
+visible = false
+texture = ExtResource("8_sword")
+offset = Vector2(0, -15)
+
 [node name="Controls" type="CanvasLayer" parent="."]
 
 [node name="HUD" type="Control" parent="Controls"]
@@ -124,7 +142,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 26.0
 offset_top = -100.0
-offset_right = 250.0
+offset_right = 470.0
 offset_bottom = -24.0
 grow_vertical = 0
 theme_override_constants/separation = 12
@@ -147,6 +165,15 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 keep_pressed_outside = true
 text = "RIGHT"
+
+[node name="Run" type="Button" parent="Controls/HUD/Movement"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 76)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+text = "RUN"
 
 [node name="Menu" type="Button" parent="Controls/HUD"]
 unique_name_in_owner = true
@@ -176,6 +203,22 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 text = "BAG"
 
+[node name="Wheel" type="Button" parent="Controls/HUD"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -474.0
+offset_top = 24.0
+offset_right = -340.0
+offset_bottom = 82.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 27
+text = "Wheel"
+
 [node name="Talk" type="Button" parent="Controls/HUD"]
 unique_name_in_owner = true
 visible = false
@@ -196,4 +239,7 @@ theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 28
 
 [node name="TownDialog" parent="Controls/HUD" instance=ExtResource("6_dialog")]
+unique_name_in_owner = true
+
+[node name="WheelDialog" parent="Controls/HUD" instance=ExtResource("7_wheel")]
 unique_name_in_owner = true
